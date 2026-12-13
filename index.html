@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#101820">
+  <title>GMod Browser Port 2</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <div id="game"></div>
+  <div id="main-menu" class="overlay">
+    <div class="menu-panel">
+      <div class="eyebrow">SANDBOX PROJECT</div>
+      <h1>GMod <span>Browser Port 2</span></h1>
+      <p>A browser-built sandbox prototype. Explore, spawn props, and experiment with the Gravity Gun.</p>
+      <button id="play-button" class="primary">START GAME</button>
+      <div class="menu-note">Desktop: WASD + mouse · Mobile: touch controls</div>
+    </div>
+  </div>
+  <div id="hud" class="hidden">
+    <div class="topbar"><span class="brand">GMOD <b>BROWSER</b></span><span id="weapon-label">GRAVITY GUN</span></div>
+    <div class="health"><span>HEALTH</span><div class="health-track"><i id="health-fill"></i></div><b id="health-value">100</b></div>
+    <div id="crosshair">+</div>
+    <div id="weapon-hud"><div class="weapon-glow"></div><span id="weapon-hud-name">GRAVITY GUN</span></div>
+    <div class="controls-hint">WASD MOVE · MOUSE LOOK · CLICK GRAB / THROW · Q SPAWN MENU · 1/2 WEAPONS</div>
+    <button id="spawn-toggle" class="hud-button">SPAWN [Q]</button>
+    <button id="weapon-toggle" class="hud-button">WEAPON [1/2]</button>
+    <div id="mobile-controls">
+      <div id="joystick"><div id="stick"></div></div>
+      <button id="mobile-jump" class="touch-button">↑</button>
+      <button id="mobile-use" class="touch-button">GRAB</button>
+    </div>
+  </div>
+  <div id="spawn-menu" class="hidden">
+    <div class="spawn-header"><strong>SPAWN MENU</strong><button id="spawn-close">×</button></div>
+    <p>PROPS · BASIC OBJECTS</p>
+    <div class="spawn-grid">
+      <button data-prop="crate">Wood Crate</button>
+      <button data-prop="barrel">Metal Barrel</button>
+      <button data-prop="ball">Ball</button>
+      <button data-prop="large">Large Crate</button>
+      <button data-prop="cone">Traffic Cone</button>
+      <button data-prop="column">Concrete Column</button>
+    </div>
+    <small>Tap an item to spawn it in front of you.</small>
+  </div>
+  <div id="message"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
