@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { createGravityGun } from './gravity-gun.js';
 
 const root=document.querySelector('#game');
 const scene=new THREE.Scene();
@@ -44,6 +45,7 @@ function makeProp(type,pos){let mesh,material=wood;
 }
 for(let i=0;i<6;i++)makeProp(i%2?'barrel':'crate',new THREE.Vector3(-5+i*2,1, -3));
 function showMessage(t){const el=document.querySelector('#message');el.textContent=t;el.style.opacity=1;clearTimeout(showMessage.timer);showMessage.timer=setTimeout(()=>el.style.opacity=0,1300)}
+const gravityGun=createGravityGun({THREE,scene,camera,getTargets:()=>props.map(p=>p.mesh),onMessage:showMessage});
 function setWeapon(n){activeWeapon=n;const name=n===1?'GRAVITY GUN':'PHYSICS GUN';document.querySelector('#weapon-label').textContent=name;document.querySelector('#weapon-hud-name').textContent=name;showMessage(name)}
 function openSpawn(){const panel=document.querySelector('#spawn-menu');panel.classList.toggle('hidden');menuOpen=!panel.classList.contains('hidden')}\nfunction closeSpawn(){document.querySelector('#spawn-menu').classList.add('hidden');menuOpen=false}
 function beginGame(){document.querySelector('#main-menu').classList.add('hidden');document.querySelector('#hud').classList.remove('hidden');menuOpen=false;renderer.domElement.requestPointerLock?.();showMessage('WELCOME TO THE SANDBOX')}
@@ -56,8 +58,15 @@ document.addEventListener('pointerlockchange',()=>{pointerLocked=document.pointe
 document.addEventListener('mousemove',e=>{if(!pointerLocked||menuOpen)return;player.yaw-=e.movementX*.002;player.pitch-=e.movementY*.002;player.pitch=THREE.MathUtils.clamp(player.pitch,-1.45,1.45)});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyQ'&&!e.repeat)openSpawn();if(e.code==='Digit1')setWeapon(1);if(e.code==='Digit2')setWeapon(2);if(e.code==='Escape')closeSpawn()});
 document.addEventListener('keyup',e=>keys[e.code]=false);
-function useWeapon(){if(menuOpen)return;if(held){held.vel.copy(new THREE.Vector3(0,0,-1).applyEuler(camera.rotation).multiplyScalar(17));held=null;showMessage('OBJECT THROWN');return}
- raycaster.setFromCamera(center,camera);const hits=raycaster.intersectObjects(props.map(p=>p.mesh),false);if(!hits.length)return;const p=props.find(x=>x.mesh===hits[0].object);if(activeWeapon===1){held=p;showMessage('OBJECT GRABBED')}else{p.vel.set(0,5,-8).applyEuler(new THREE.Euler(0,player.yaw,0));showMessage('PHYSICS PUSH')}}
+function useWeapon(){
+ if(menuOpen)return;
+ if(activeWeapon===1){gravityGun.primary();return}
+ raycaster.setFromCamera(center,camera);
+ const hits=raycaster.intersectObjects(props.map(p=>p.mesh),false);
+ if(!hits.length)return;
+ const p=props.find(x=>x.mesh===hits[0].object);
+ if(p){p.vel.set(0,5,-8).applyEuler(new THREE.Euler(0,player.yaw,0));showMessage('PHYSICS PUSH')}
+}
 renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0){if(!pointerLocked&& !menuOpen)renderer.domElement.requestPointerLock?.();else useWeapon()}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 const joystick=document.querySelector('#joystick'),stick=document.querySelector('#stick');let joy={x:0,y:0};let joyId=null;
@@ -79,8 +88,8 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  player.pos.x=THREE.MathUtils.clamp(player.pos.x,-105,105);player.pos.z=THREE.MathUtils.clamp(player.pos.z,-105,105);
  camera.position.copy(player.pos);camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0);
  }
- for(const p of props){if(p===held)continue;p.vel.y-=12*dt;p.mesh.position.addScaledVector(p.vel,dt);if(p.mesh.position.y<.75){p.mesh.position.y=.75;p.vel.y=Math.max(0,p.vel.y)*-.25;p.vel.x*=.96;p.vel.z*=.96}p.vel.multiplyScalar(Math.max(0,1-dt*.18))}
- if(held){const target=camera.position.clone().add(new THREE.Vector3(0,0,-3).applyEuler(camera.rotation));held.mesh.position.lerp(target,.22);held.vel.set(0,0,0)}
+ gravityGun.update(dt);
+ for(const p of props){if(p.mesh===gravityGun.heldObject)continue;if(p.mesh.userData.gravityGunVelocity){p.vel.copy(p.mesh.userData.gravityGunVelocity);delete p.mesh.userData.gravityGunVelocity}p.vel.y-=12*dt;p.mesh.position.addScaledVector(p.vel,dt);if(p.mesh.position.y<.75){p.mesh.position.y=.75;p.vel.y=Math.max(0,p.vel.y)*-.25;p.vel.x*=.96;p.vel.z*=.96}p.vel.multiplyScalar(Math.max(0,1-dt*.18))}
  renderer.render(scene,camera);
 }
 animate();
