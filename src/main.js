@@ -45,16 +45,16 @@ function makeProp(type,pos){let mesh,material=wood;
 for(let i=0;i<6;i++)makeProp(i%2?'barrel':'crate',new THREE.Vector3(-5+i*2,1, -3));
 function showMessage(t){const el=document.querySelector('#message');el.textContent=t;el.style.opacity=1;clearTimeout(showMessage.timer);showMessage.timer=setTimeout(()=>el.style.opacity=0,1300)}
 function setWeapon(n){activeWeapon=n;const name=n===1?'GRAVITY GUN':'PHYSICS GUN';document.querySelector('#weapon-label').textContent=name;document.querySelector('#weapon-hud-name').textContent=name;showMessage(name)}
-function openSpawn(){document.querySelector('#spawn-menu').classList.toggle('hidden');menuOpen=!document.querySelector('#spawn-menu').classList.contains('hidden')}
+function openSpawn(){const panel=document.querySelector('#spawn-menu');panel.classList.toggle('hidden');menuOpen=!panel.classList.contains('hidden')}\nfunction closeSpawn(){document.querySelector('#spawn-menu').classList.add('hidden');menuOpen=false}
 function beginGame(){document.querySelector('#main-menu').classList.add('hidden');document.querySelector('#hud').classList.remove('hidden');menuOpen=false;renderer.domElement.requestPointerLock?.();showMessage('WELCOME TO THE SANDBOX')}
 document.querySelector('#play-button').addEventListener('click',beginGame);
 document.querySelector('#spawn-toggle').addEventListener('click',openSpawn);
-document.querySelector('#spawn-close').addEventListener('click',()=>document.querySelector('#spawn-menu').classList.add('hidden'));
+document.querySelector('#spawn-close').addEventListener('click',closeSpawn);
 document.querySelector('#weapon-toggle').addEventListener('click',()=>setWeapon(activeWeapon===1?2:1));
-document.querySelectorAll('[data-prop]').forEach(b=>b.addEventListener('click',()=>{const dir=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation);makeProp(b.dataset.prop,camera.position.clone().add(dir.multiplyScalar(4)).setY(1.2));document.querySelector('#spawn-menu').classList.add('hidden');showMessage('PROP SPAWNED')}));
+document.querySelectorAll('[data-prop]').forEach(b=>b.addEventListener('click',()=>{const dir=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation);makeProp(b.dataset.prop,camera.position.clone().add(dir.multiplyScalar(4)).setY(1.2));closeSpawn();showMessage('PROP SPAWNED')}));
 document.addEventListener('pointerlockchange',()=>{pointerLocked=document.pointerLockElement===renderer.domElement});
 document.addEventListener('mousemove',e=>{if(!pointerLocked||menuOpen)return;player.yaw-=e.movementX*.002;player.pitch-=e.movementY*.002;player.pitch=THREE.MathUtils.clamp(player.pitch,-1.45,1.45)});
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyQ'&&!e.repeat)openSpawn();if(e.code==='Digit1')setWeapon(1);if(e.code==='Digit2')setWeapon(2);if(e.code==='Escape')document.querySelector('#spawn-menu').classList.add('hidden')});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyQ'&&!e.repeat)openSpawn();if(e.code==='Digit1')setWeapon(1);if(e.code==='Digit2')setWeapon(2);if(e.code==='Escape')closeSpawn()});
 document.addEventListener('keyup',e=>keys[e.code]=false);
 function useWeapon(){if(menuOpen)return;if(held){held.vel.copy(new THREE.Vector3(0,0,-1).applyEuler(camera.rotation).multiplyScalar(17));held=null;showMessage('OBJECT THROWN');return}
  raycaster.setFromCamera(center,camera);const hits=raycaster.intersectObjects(props.map(p=>p.mesh),false);if(!hits.length)return;const p=props.find(x=>x.mesh===hits[0].object);if(activeWeapon===1){held=p;showMessage('OBJECT GRABBED')}else{p.vel.set(0,5,-8).applyEuler(new THREE.Euler(0,player.yaw,0));showMessage('PHYSICS PUSH')}}
